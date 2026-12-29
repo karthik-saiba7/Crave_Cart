@@ -52,14 +52,5 @@
     "description": "Warm chocolate brownie with a fudgy centre.",
     "image": "/images/brownie.jpg",
     "available": true
-  },
-  {
-    "id": "763bc13a-bd01-4ab3-8f67-6a5d17398881",
-    "name": "OAT BOWL",
-    "category": "HEALTHY",
-    "price": 79,
-    "description": "oatbowl with high  protien",
-    "image": "/images/oatbowl.jpg",
-    "available": true
   }
 ]
