@@ -12,11 +12,25 @@ import {
 } from "lucide-react";
 import "./style.css";
 
-const API = "http://localhost:5000/api";
+const API = "https://crave-cart-1.onrender.com/api";
+
+const FRONTEND_URL = window.location.origin;
+
+const DEFAULT_IMAGE = `${FRONTEND_URL}/images/food-placeholder.jpg`;
+
+const getImageUrl = (image) => {
+  if (typeof image !== "string" || !image.trim()) return DEFAULT_IMAGE;
+
+  const value = image.trim();
+  if (/^https?:\/\//i.test(value)) return value;
+
+  // Images stored in Frontend/public/images are served from /images/... on Vercel.
+  return `${FRONTEND_URL}/${value.replace(/^\/+/, "")}`;
+};
 
 const money = (n) => `₹${Number(n).toFixed(0)}`;
 
-const DEFAULT_IMAGE = "/images/food-placeholder.jpg";
+
 
 const blank = {
   name: "",
@@ -71,17 +85,29 @@ export default function App() {
 
   // LOAD MENU AND ORDERS
   async function loadData() {
-    try {
-      const [m, o] = await Promise.all([request("/menu"), request("/orders")]);
+  setLoading(true);
 
-      setMenu(m);
-      setOrders(o);
-    } catch (error) {
-      setMessage(`${error.message}. Make sure backend is running.`);
-    } finally {
-      setLoading(false);
-    }
+  // Load food menu independently
+  try {
+    const menuData = await request("/menu");
+    setMenu(Array.isArray(menuData) ? menuData : []);
+  } catch (error) {
+    console.error("Menu loading failed:", error);
+    setMessage(`Menu error: ${error.message}`);
+    setMenu([]);
   }
+
+  // Load orders independently
+  try {
+    const ordersData = await request("/orders");
+    setOrders(Array.isArray(ordersData) ? ordersData : []);
+  } catch (error) {
+    console.error("Orders loading failed:", error);
+    setOrders([]);
+  }
+
+  setLoading(false);
+}
 
   useEffect(() => {
     loadData();
@@ -417,7 +443,7 @@ export default function App() {
                       {/* FOOD IMAGE */}
                       <div className="food-visual">
                         <img
-                          src={item.image || DEFAULT_IMAGE}
+                          src={getImageUrl(item.image)}
                           alt={item.name}
                           onError={handleImageError}
                         />
@@ -511,7 +537,7 @@ export default function App() {
                       {order.items.map((item, index) => (
                         <span className="order-item-line" key={index}>
                           <img
-                            src={item.image || DEFAULT_IMAGE}
+                            src={getImageUrl(item.image)}
                             alt={item.name}
                             className="order-food-image"
                             onError={handleImageError}
@@ -720,7 +746,7 @@ export default function App() {
                     <div className="cart-item" key={item.id}>
                       <img
                         className="cart-emoji"
-                        src={item.image || DEFAULT_IMAGE}
+                        src={getImageUrl(item.image)}
                         alt={item.name}
                         onError={handleImageError}
                       />
